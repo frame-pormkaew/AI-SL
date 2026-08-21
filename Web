@@ -1,0 +1,39 @@
+from flask import Flask, request, jsonify
+import openai
+
+app = Flask(__name__)
+openai.api_key = "ใส่_OPENAI_API_KEY_ตรงนี้"
+
+SYSTEM_PROMPT = """
+คุณคือระบบแปลงคำสั่งเป็นโครงสร้าง 3D ของ Roblox
+จงตอบกลับเป็น JSON Format เท่านั้น โดยไม่มีคำอธิบายอื่น ปฏิบัติตามโครงสร้างนี้:
+{
+  "objects": [
+    {
+      "type": "Part",
+      "size": {"X": 4, "Y": 1, "Z": 4},
+      "position": {"X": 0, "Y": 0.5, "Z": 0},
+      "color": "Bright red"
+    }
+  ]
+}
+"""
+
+@app.route('/generate', methods=['POST'])
+def generate():
+    user_prompt = request.json.get('prompt', '')
+    
+    response = openai.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt}
+        ],
+        response_format={"type": "json_object"}
+    )
+    
+    return jsonify(response.choices[0].message.content)
+
+if __name__ == '__main__':
+    app.run(port=5000)
+
